@@ -15,9 +15,13 @@ def run_web_server():
     port = int(os.environ.get("PORT", 8080))
     app.run(host='0.0.0.0', port=port)
 
-# ─── TELEGRAM BOT CONFIGURATION ───
-BOT_TOKEN = "8842397467:AAEDjEGhNUn3oLZz_jlWpy3FHCApL6fQdys"
-ALLOWED_USER_ID = 6069200310
+# ─── SECURE ENVIRONMENT VARIABLES ───
+BOT_TOKEN = os.environ.get("BOT_TOKEN")
+ALLOWED_USER_ID = int(os.environ.get("ALLOWED_USER_ID", 6069200310))
+
+if not BOT_TOKEN:
+    print("❌ ERROR: BOT_TOKEN is missing in Environment Variables!")
+    exit()
 
 bot = telebot.TeleBot(BOT_TOKEN, parse_mode="Markdown")
 
@@ -27,7 +31,6 @@ def generate_progress_bar(hours_left, total_hours=24):
     bar_length = 10
     filled_blocks = int(progress_ratio * bar_length)
     empty_blocks = bar_length - filled_blocks
-    # UI Upgrade: Urgent Color Blocks
     return "🟥" * filled_blocks + "⬛" * empty_blocks
 
 def live_countdown_processor(chat_id, total_hours):
@@ -45,7 +48,6 @@ def live_countdown_processor(chat_id, total_hours):
         bar = generate_progress_bar(hours, total_hours=(total_hours if total_hours > 0 else 24))
         percentage = int((( (total_hours if total_hours > 0 else 24) - hours) / (total_hours if total_hours > 0 else 24)) * 100)
         
-        # Premium Custom Interface
         text = (
             "✦ ━━━━━━ ❖ ━━━━━━ ✦\n"
             "🔥 🚨 *GOD NOVEL VIP UPGRADE* 🚨 🔥\n"
@@ -68,9 +70,8 @@ def live_countdown_processor(chat_id, total_hours):
         try:
             bot.edit_message_text(text, chat_id, countdown_msg.message_id)
         except Exception:
-            pass # Ignore identical text sync errors
+            pass 
             
-        # Smart Dynamic Interval Switching
         if total_seconds > 3600:
             time.sleep(3600)
             total_seconds -= 3600
@@ -93,7 +94,7 @@ def start_countdown_cmd(message):
     if message.from_user.id != ALLOWED_USER_ID: return
     
     args = message.text.split()
-    hours = 24 # Default
+    hours = 24 
     
     if len(args) > 1:
         try:
